@@ -24,5 +24,40 @@
     ],
     "sizes": ["Small", "Medium", "Large"]
   },
-  "intents": []
+  "intents": [{
+      "tag": "greeting",
+      "keywords": ["hi", "hello", "hey", "good morning", "good evening", "howdy", "greetings"],
+      "responses": [
+        "Welcome to Shubak! 🍔 I'm your virtual assistant. May I have your name please?",
+        "Hey there! Welcome to Shubak! What's your name?"
+      ],
+      "next": "ask_name"
+    },
+    {
+      "tag": "provide_name",
+      "keywords": [],
+      "responses": [
+        "Nice to meet you, {name}! Are you dining in or would you like delivery?",
+        "Great, {name}! Will you be dining in with us or would you prefer delivery?"
+      ],
+      "next": "ask_order_type"
+    },
+    {
+      "tag": "dine_in",
+      "keywords": ["dine in", "dine-in", "dinein", "eat in", "eat here", "here", "inside", "table"],
+      "responses": [
+        "Perfect! What is your table number?",
+        "Great choice! Could you tell me your table number?"
+      ],
+      "next": "ask_table_number"
+    },
+    {
+      "tag": "delivery",
+      "keywords": ["delivery", "deliver", "takeaway", "take away", "take-away", "home", "address"],
+      "responses": [
+        "Great! We will deliver to you. What is your delivery address?",
+        "Perfect! Could you please provide your delivery address?"
+      ],
+      "next": "ask_address"
+    }]
 }
