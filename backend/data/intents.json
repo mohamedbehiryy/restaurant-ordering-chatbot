@@ -1,0 +1,28 @@
+{
+  "restaurant": {
+    "name": "Shubak",
+    "currency": "EUR"
+  },
+  "menu": {
+    "burgers": [
+      {"name": "Classic Burger", "price": 8.99},
+      {"name": "Cheese Burger", "price": 9.99},
+      {"name": "BBQ Burger", "price": 10.99},
+      {"name": "Spicy Burger", "price": 10.99},
+      {"name": "Veggie Burger", "price": 9.49}
+    ],
+    "sides": [
+      {"name": "French Fries", "price": 3.49},
+      {"name": "Onion Rings", "price": 3.99},
+      {"name": "Coleslaw", "price": 2.99}
+    ],
+    "drinks": [
+      {"name": "Coke", "price": 2.49},
+      {"name": "Water", "price": 1.49},
+      {"name": "Orange Juice", "price": 2.99},
+      {"name": "Lemonade", "price": 2.99}
+    ],
+    "sizes": ["Small", "Medium", "Large"]
+  },
+  "intents": []
+}
