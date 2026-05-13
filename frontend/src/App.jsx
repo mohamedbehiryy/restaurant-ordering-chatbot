@@ -5,7 +5,7 @@ import ChatInput from './components/ChatInput'
 function App() {
   return (
     <div>
-      <h1>This is an AI Chatbot</h1>
+      <h1>Your Restaurant Assistant</h1>
       <ChatWindow />
       <ChatInput />
     </div>
