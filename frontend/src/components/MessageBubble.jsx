@@ -1,7 +1,8 @@
-function MessageBubble() {
+function MessageBubble(props) {
   return (
-    <div>
-      This is a bot message
+    <div className="message-bubble">
+      <p>{props.text}</p>
+      <small>{props.timestamp}</small>
     </div>
   )
 }
