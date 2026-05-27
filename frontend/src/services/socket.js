@@ -1,5 +1,37 @@
-function connectSocket() {
-  console.log("Socket connection placeholder")
+import { io } from "socket.io-client";
+
+const socket = io("http://localhost:5000");
+
+function sendMessage(message) {
+  socket.emit("user_message", message);
 }
 
-export default connectSocket
+function getBotMessage(callback) {
+  socket.on("bot_message", callback);
+}
+
+function resetChat() {
+  socket.emit("reset");
+}
+
+function exportChat() {
+  socket.emit("export");
+}
+
+function getExportData(callback) {
+  socket.on("export_data", callback);
+}
+
+function disconnectSocket() {
+  socket.disconnect();
+}
+
+export {
+  socket,
+  sendMessage,
+  getBotMessage,
+  resetChat,
+  exportChat,
+  getExportData,
+  disconnectSocket
+};
