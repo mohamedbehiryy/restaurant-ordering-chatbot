@@ -1,14 +1,16 @@
+from flask import request
 from flask_socketio import emit
 from conversation_engine import ConversationEngine
 
-engine = ConversationEngine()
+client_engines = {}
 
 
 def register_handlers(socketio):
 
     @socketio.on("connect")
     def handle_connect():
-        result = engine.handle_message("hello")
+        client_engines[request.sid] = ConversationEngine()
+        result = client_engines[request.sid].handle_message("hello")
         emit("bot_message", {
             "sender": result["reply"]["sender"],
             "text": result["reply"]["text"],
@@ -17,8 +19,15 @@ def register_handlers(socketio):
             "order": result["order"]
         })
 
+    @socketio.on("disconnect")
+    def handle_disconnect():
+        client_engines.pop(request.sid, None)
+
     @socketio.on("user_message")
     def handle_user_message(data):
+        engine = client_engines.get(request.sid)
+        if engine is None:
+            return
         user_text = data.get("text", "")
         result = engine.handle_message(user_text)
         emit("bot_message", {
@@ -31,6 +40,9 @@ def register_handlers(socketio):
 
     @socketio.on("reset")
     def handle_reset():
+        engine = client_engines.get(request.sid)
+        if engine is None:
+            return
         engine.reset_conversation()
         result = engine.handle_message("hello")
         emit("bot_message", {
@@ -43,4 +55,5 @@ def register_handlers(socketio):
 
     @socketio.on("export")
     def handle_export():
+        engine = client_engines.get(request.sid)
         emit("export_data", engine.export_history())
