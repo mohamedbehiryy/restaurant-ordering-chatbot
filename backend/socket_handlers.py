@@ -56,4 +56,7 @@ def register_handlers(socketio):
     @socketio.on("export")
     def handle_export():
         engine = client_engines.get(request.sid)
+        if engine is None:
+            emit("export_data", {"messages": [], "message_count": 0})
+            return
         emit("export_data", engine.export_history())
