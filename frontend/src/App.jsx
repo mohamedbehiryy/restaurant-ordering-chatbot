@@ -8,11 +8,11 @@ function App() {
   const [messages, setMessages] = useState([]);
 
   useEffect(() => {
-    getBotMessage((botMessage) => {
+    const cleanupBotMessage = getBotMessage((botMessage) => {
       setMessages((oldMessages) => [...oldMessages, botMessage]);
     });
 
-    getExportData((data) => {
+    const cleanupExportData = getExportData((data) => {
       const file = new Blob([JSON.stringify(data, null, 2)], {
         type: "application/json"
       });
@@ -26,6 +26,11 @@ function App() {
 
       URL.revokeObjectURL(fileUrl);
     });
+
+    return () => {
+      cleanupBotMessage();
+      cleanupExportData();
+    };
   }, []);
 
   function addUserMessage(userMessage) {

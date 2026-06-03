@@ -8,6 +8,7 @@ function sendMessage(message) {
 
 function getBotMessage(callback) {
   socket.on("bot_message", callback);
+  return () => socket.off("bot_message", callback);
 }
 
 function resetChat() {
@@ -20,6 +21,7 @@ function exportChat() {
 
 function getExportData(callback) {
   socket.on("export_data", callback);
+  return () => socket.off("export_data", callback);
 }
 
 function disconnectSocket() {
