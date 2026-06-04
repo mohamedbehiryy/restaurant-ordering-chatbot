@@ -304,7 +304,11 @@ class ConversationEngine:
             "dont want",
             "not",
             "without",
-            "except"
+            "except",
+            "no",
+            "nah",
+            "hate",
+            "allergic"
         ]
 
         for negative in negative_phrases:
@@ -337,7 +341,13 @@ class ConversationEngine:
             "hey",
             "good morning",
             "good evening",
-            "greetings"
+            "greetings",
+            "yo",
+            "servus",
+            "salamo 3aleko",
+            "hola",
+            "hallo",
+            "moin"
         ]
 
         cleaned_text = text
@@ -368,7 +378,10 @@ class ConversationEngine:
             "not",
             "without",
             "except",
-            "no"
+            "no",
+            "nah",
+            "hate",
+            "allergic"
         ]
 
         for negative in negative_phrases:
