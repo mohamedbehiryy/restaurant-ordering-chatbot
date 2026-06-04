@@ -8,7 +8,7 @@ def test_dine_in_order_flow():
     result = engine.handle_message("hello")
     assert result["state"] == "ask_name"
 
-    result = engine.handle_message("Asser")
+    result = engine.handle_message("My name is asser")
     assert result["state"] == "ask_order_type"
     assert result["order"]["customer_name"] == "Asser"
 
@@ -41,7 +41,7 @@ def test_delivery_order_flow():
     engine = ConversationEngine()
 
     engine.handle_message("hello")
-    engine.handle_message("Youssef")
+    engine.handle_message("helo, i'm asser")
 
     result = engine.handle_message("delivery")
     assert result["state"] == "ask_address"
@@ -55,7 +55,7 @@ def test_delivery_order_flow():
     assert result["state"] == "choose_side"
     assert result["order"]["burger"] == "BBQ Burger"
 
-    result = engine.handle_message("onion rings")
+    result = engine.handle_message("i don't like fries")
     assert result["state"] == "choose_drink"
     assert result["order"]["side"] == "Onion Rings"
 
@@ -86,7 +86,7 @@ def test_hard_fallback_after_three_invalid_answers():
     result = engine.handle_message("random one")
     assert result["state"] == "ask_order_type"
 
-    result = engine.handle_message("random two")
+    result = engine.handle_message("I don't want any of this")
     assert result["state"] == "ask_order_type"
 
     result = engine.handle_message("random three")
@@ -104,7 +104,8 @@ def test_new_order_after_finished():
     engine.handle_message("7")
     engine.handle_message("classic burger")
     engine.handle_message("no side")
-    engine.handle_message("water")
+    engine.handle_message("I don't want water")
+    engine.handle_message("Water")
     engine.handle_message("yes")
 
     result = engine.handle_message("new order")
@@ -242,6 +243,7 @@ def test_one_user_message_creates_one_bot_reply():
     after_count = len(engine.get_history())
 
     assert after_count - before_count == 2
+    
     
     
     

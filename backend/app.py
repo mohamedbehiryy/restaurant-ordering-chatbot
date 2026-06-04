@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, jsonify
 from flask_socketio import SocketIO
 from socket_handlers import register_handlers
