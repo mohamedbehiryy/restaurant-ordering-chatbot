@@ -2,9 +2,20 @@
 #   GRADING_IGNORE_EMAILS - Comma-separated emails to exclude, e.g.
 #                           "lecturer@uni.edu,assistant@uni.edu"
 
+variables:
+  AZURE_CLIENT_ID: ${AZURE_CLIENT_ID}
+  AZURE_CLIENT_SECRET: ${AZURE_CLIENT_SECRET}
+  AZURE_TENANT_ID: ${AZURE_TENANT_ID}
+  AZURE_SUBSCRIPTION_ID: ${AZURE_SUBSCRIPTION_ID}
+  AZURE_APP_NAME: ${AZURE_APP_NAME}
+  AZURE_RESOURCE_GROUP: ${AZURE_RESOURCE_GROUP}
+
 stages:
   - analyze
+  - build
+  - deploy
 
+# ==================== ANALYZE STAGE ====================
 analyze:
   stage: analyze
   image: registry.mygit.th-deg.de/aw-ansible/collections/awoelfl.project_grading:latest
@@ -16,3 +27,35 @@ analyze:
       - "*.md"
     expire_in: 30 days
     when: always
+
+# ==================== BUILD STAGE ====================
+build:
+  stage: build
+  image: python:3.11
+  script:
+    - pip install --upgrade pip
+    - cd backend && pip install -r requirements.txt
+    - echo "Build completed"
+  artifacts:
+    paths:
+      - backend/
+    expire_in: 1 hour
+  only:
+    - main
+
+# ==================== DEPLOY TO AZURE ====================
+deploy_to_azure:
+  stage: deploy
+  image: mcr.microsoft.com/azure-cli:latest
+  script:
+    - echo "Deploying to Azure..."
+    - az login --service-principal -u ${AZURE_CLIENT_ID} -p ${AZURE_CLIENT_SECRET} --tenant ${AZURE_TENANT_ID}
+    - az account set --subscription ${AZURE_SUBSCRIPTION_ID}
+    - az webapp up --name ${AZURE_APP_NAME} --resource-group ${AZURE_RESOURCE_GROUP} --runtime "PYTHON:3.11"
+    - echo "Deployment successful"
+  environment:
+    name: production
+    url: https://${AZURE_APP_NAME}.azurewebsites.net
+  only:
+    - main
+  when: manual
