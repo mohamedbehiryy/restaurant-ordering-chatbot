@@ -10,3 +10,67 @@ body {
   border-radius: 10px;
   width: fit-content;
 }
+ .chat-window {
+  max-width: 800px;
+  margin: 0 auto;
+  height: 500px;
+  padding: 20px;
+
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+  background-color: white;
+
+  overflow-y: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+@media (max-width: 768px) {
+  .chat-window {
+    min-height: 350px;
+    padding: 15px;
+  }
+}
+.message-row {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.user-message {
+  justify-content: flex-end;
+}
+
+.bot-message {
+  justify-content: flex-start;
+}
+
+.message-bubble {
+  max-width: 70%;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.user-message .message-bubble {
+  background-color: #dbeafe;
+}
+
+.bot-message .message-bubble {
+  background-color: #f3f4f6;
+}
+
+.input-area {
+  max-width: 800px;
+  margin: 15px auto 0;
+  display: flex;
+  gap: 10px;
+}
+
+.message-input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+}

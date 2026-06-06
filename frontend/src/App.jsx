@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import ChatWindow from "./components/ChatWindow";
 import ChatInput from "./components/ChatInput";
-import { getBotMessage, resetChat, exportChat, getExportData } from "./services/socket";
+import {
+  getBotMessage,
+  resetChat,
+  exportChat,
+  getExportData
+} from "./services/socket";
 
 function App() {
   const [messages, setMessages] = useState([]);
@@ -42,10 +47,12 @@ function App() {
   }
 
   return (
-    <div>
-      <h1>Your Restaurant Assistant</h1>
+    <div className="container py-4">
+      <h1 className="text-center mb-4">
+        Your Restaurant Assistant
+      </h1>
 
-      <div>
+      <div className="d-flex justify-content-center gap-2 mb-3">
         <button onClick={handleReset}>Reset</button>
         <button onClick={handleExport}>Export</button>
       </div>
