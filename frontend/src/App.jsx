@@ -11,6 +11,7 @@ import {
 
 function App() {
   const [messages, setMessages] = useState([]);
+  const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
     getBotMessage((botMessage) => {
@@ -40,10 +41,22 @@ function App() {
   function handleReset() {
     resetChat();
     setMessages([]);
+
+    setStatusMessage("Conversation reset.");
+
+    setTimeout(() => {
+      setStatusMessage("");
+    }, 3000);
   }
 
   function handleExport() {
     exportChat();
+
+    setStatusMessage("Export requested.");
+
+    setTimeout(() => {
+      setStatusMessage("");
+    }, 3000);
   }
 
   return (
@@ -53,9 +66,26 @@ function App() {
       </h1>
 
       <div className="d-flex justify-content-center gap-2 mb-3">
-        <button onClick={handleReset}>Reset</button>
-        <button onClick={handleExport}>Export</button>
+        <button
+          onClick={handleReset}
+          className="btn btn-outline-danger"
+        >
+          Reset
+        </button>
+
+        <button
+          onClick={handleExport}
+          className="btn btn-outline-primary"
+        >
+          Export
+        </button>
       </div>
+
+      {statusMessage && (
+        <p className="text-center mt-2">
+          {statusMessage}
+        </p>
+      )}
 
       <ChatWindow messages={messages} />
       <ChatInput onUserMessage={addUserMessage} />

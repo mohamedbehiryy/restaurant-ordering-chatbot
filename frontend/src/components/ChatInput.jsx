@@ -12,7 +12,10 @@ function ChatInput({ onUserMessage }) {
     const message = {
       sender: "user",
       text: messageText,
-      timestamp: new Date().toLocaleTimeString()
+      timestamp: new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+})
     };
 
     sendMessage(message);
@@ -27,15 +30,23 @@ function ChatInput({ onUserMessage }) {
   }
 
   return (
-    <div>
+    <div className="input-area">
       <input
         type="text"
         placeholder="Type your message..."
         value={messageText}
         onChange={(event) => setMessageText(event.target.value)}
         onKeyDown={handleKeyDown}
+        className="message-input"
       />
-      <button onClick={handleSend}>Send</button>
+
+      <button
+        onClick={handleSend}
+        className="btn btn-primary"
+        disabled={messageText.trim() === ""}
+      >
+        Send
+      </button>
     </div>
   );
 }
