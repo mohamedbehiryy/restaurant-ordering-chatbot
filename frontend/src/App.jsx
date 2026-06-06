@@ -88,11 +88,11 @@ function App() {
         </button>
       </div>
 
-      {statusMessage && (
-        <p className="text-center mt-2">
-          {statusMessage}
-        </p>
-      )}
+    {statusMessage && (
+      <div className="alert alert-info text-center py-2 status-message">
+        {statusMessage}
+      </div>
+    )}
 
       <ChatWindow messages={messages} />
       <ChatInput onUserMessage={addUserMessage} />

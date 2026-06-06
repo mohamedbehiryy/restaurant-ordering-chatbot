@@ -107,3 +107,7 @@ body {
     width: 100%;
   }
 }
+.status-message {
+  max-width: 760px;
+  margin: 0 auto 12px;
+}
