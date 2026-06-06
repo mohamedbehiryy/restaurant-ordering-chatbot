@@ -6,7 +6,9 @@ import {
   getBotMessage,
   resetChat,
   exportChat,
-  getExportData
+  getExportData,
+  removeBotMessageListener,
+  removeExportListener
 } from "./services/socket";
 
 function App() {
@@ -32,6 +34,11 @@ function App() {
 
       URL.revokeObjectURL(fileUrl);
     });
+
+    return () => {
+      removeBotMessageListener();
+      removeExportListener();
+    };
   }, []);
 
   function addUserMessage(userMessage) {
