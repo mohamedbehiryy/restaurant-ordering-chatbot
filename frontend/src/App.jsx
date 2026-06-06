@@ -2,10 +2,16 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import ChatWindow from "./components/ChatWindow";
 import ChatInput from "./components/ChatInput";
-import { getBotMessage, resetChat, exportChat, getExportData } from "./services/socket";
+import {
+  getBotMessage,
+  resetChat,
+  exportChat,
+  getExportData
+} from "./services/socket";
 
 function App() {
   const [messages, setMessages] = useState([]);
+  const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
     const cleanupBotMessage = getBotMessage((botMessage) => {
@@ -40,20 +46,51 @@ function App() {
   function handleReset() {
     resetChat();
     setMessages([]);
+
+    setStatusMessage("Conversation reset.");
+
+    setTimeout(() => {
+      setStatusMessage("");
+    }, 3000);
   }
 
   function handleExport() {
     exportChat();
+
+    setStatusMessage("Export requested.");
+
+    setTimeout(() => {
+      setStatusMessage("");
+    }, 3000);
   }
 
   return (
-    <div>
-      <h1>Your Restaurant Assistant</h1>
+    <div className="container py-4">
+      <h1 className="text-center mb-4">
+        Your Restaurant Assistant
+      </h1>
 
-      <div>
-        <button onClick={handleReset}>Reset</button>
-        <button onClick={handleExport}>Export</button>
+      <div className="d-flex justify-content-center gap-2 mb-3">
+        <button
+          onClick={handleReset}
+          className="btn btn-outline-danger"
+        >
+          Reset
+        </button>
+
+        <button
+          onClick={handleExport}
+          className="btn btn-outline-primary"
+        >
+          Export
+        </button>
       </div>
+
+      {statusMessage && (
+        <div className="alert alert-info text-center py-2 status-message">
+          {statusMessage}
+        </div>
+      )}
 
       <ChatWindow messages={messages} />
       <ChatInput onUserMessage={addUserMessage} />
