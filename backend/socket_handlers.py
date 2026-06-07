@@ -30,7 +30,11 @@ def register_handlers(socketio):
         engine = client_engines.get(request.sid)
         if engine is None:
             return
+        if not isinstance(data, dict):
+            return
         user_text = data.get("text", "")
+        if not isinstance(user_text, str):
+            user_text = ""
         result = engine.handle_message(user_text)
         emit("bot_message", {
             "sender": result["reply"]["sender"],
