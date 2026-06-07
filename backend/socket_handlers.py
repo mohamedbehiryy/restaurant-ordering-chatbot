@@ -46,6 +46,7 @@ def register_handlers(socketio):
         if engine is None:
             return
         engine.reset_conversation()
+        print(f"Session reset: {request.sid}")
         result = engine.handle_message("hello")
         emit("bot_message", {
             "sender": result["reply"]["sender"],
@@ -61,4 +62,8 @@ def register_handlers(socketio):
         if engine is None:
             emit("export_data", {"messages": [], "message_count": 0})
             return
-        emit("export_data", engine.export_history())
+        data = engine.export_history()
+        emit("export_data", {
+            "messages": data.get("messages", []),
+            "message_count": data.get("message_count", 0)
+        })
