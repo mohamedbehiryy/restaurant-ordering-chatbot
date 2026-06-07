@@ -1,22 +1,18 @@
-import MessageBubble from './MessageBubble'
+import MessageBubble from "./MessageBubble";
 
-function ChatWindow() {
+function ChatWindow({ messages }) {
   return (
-    <div>
-      <MessageBubble
-      sender="Bot"
-      text="Hello! I am your restaurant chatbot assistant."
-      timestamp="17.30"
-    />
-
-      <MessageBubble
-      sender="Bot"
-      text="How can I help you today?"
-      timestamp="17.31"
-    />
-    
+    <div className="chat-window">
+      {messages.map((message, index) => (
+        <MessageBubble
+          key={index}
+          sender={message.sender}
+          text={message.text}
+          timestamp={message.timestamp}
+        />
+      ))}
     </div>
-  )
+  );
 }
 
-export default ChatWindow
+export default ChatWindow;

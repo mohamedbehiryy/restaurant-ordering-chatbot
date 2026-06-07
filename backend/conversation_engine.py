@@ -1,3 +1,5 @@
+import re
+
 from history_manager import HistoryManager
 
 
@@ -77,11 +79,16 @@ class ConversationEngine:
 
     # Saves the user's name and asks for dine-in or delivery.
     def save_name(self, user_text):
-        self.order["customer_name"] = user_text.title()
+        name = self.extract_name(user_text)
+
+        if name is None:
+            return self.soft_fallback("Please tell me your name so I can start your order.")
+
+        self.order["customer_name"] = name
         self.state = "ask_order_type"
         self.fallback_count = 0
 
-        return f"Nice to meet you, {self.order['customer_name']}! Are you dining in or would you like delivery?"
+        return f"Nice to meet you, {name}! Are you dining in or would you like delivery?"
 
     # Saves whether the user wants dine-in or delivery.
     def save_order_type(self, user_text):
@@ -206,44 +213,52 @@ class ConversationEngine:
 
     # Detects the burger from the user's text.
     def detect_burger(self, text):
-        if "classic" in text:
-            return "Classic Burger"
-        if "cheese" in text:
-            return "Cheese Burger"
-        if "bbq" in text or "barbecue" in text:
-            return "BBQ Burger"
-        if "spicy" in text:
-            return "Spicy Burger"
-        if "veggie" in text or "vegetarian" in text:
-            return "Veggie Burger"
+        burgers = [
+            ("Classic Burger", ["classic"]),
+            ("Cheese Burger", ["cheese"]),
+            ("BBQ Burger", ["bbq", "barbecue"]),
+            ("Spicy Burger", ["spicy"]),
+            ("Veggie Burger", ["veggie", "vegetarian"])
+        ]
+
+        for burger_name, keywords in burgers:
+            if self.has_keyword(text, keywords) and not self.is_rejected_choice(text, keywords):
+                return burger_name
 
         return None
 
     # Detects the side from the user's text.
     def detect_side(self, text):
-        if "fries" in text:
-            return "French Fries"
-        if "onion" in text or "rings" in text:
-            return "Onion Rings"
-        if "coleslaw" in text:
-            return "Coleslaw"
-        if self.has_keyword(text, ["no", "none", "nothing", "no side"]):
+        if self.has_keyword(text, ["no side", "none", "nothing"]):
             return "No Side"
+
+        sides = [
+            ("French Fries", ["fries", "french fries"]),
+            ("Onion Rings", ["onion rings", "onion", "rings"]),
+            ("Coleslaw", ["coleslaw"])
+        ]
+
+        for side_name, keywords in sides:
+            if self.has_keyword(text, keywords) and not self.is_rejected_choice(text, keywords):
+                return side_name
 
         return None
 
     # Detects the drink from the user's text.
     def detect_drink(self, text):
-        if "coke" in text or "cola" in text:
-            return "Coke"
-        if "water" in text:
-            return "Water"
-        if "orange" in text or "juice" in text:
-            return "Orange Juice"
-        if "lemonade" in text:
-            return "Lemonade"
-        if self.has_keyword(text, ["no", "none", "nothing", "no drink"]):
+        if self.has_keyword(text, ["no drink", "none", "nothing"]):
             return "No Drink"
+
+        drinks = [
+            ("Coke", ["coke", "cola"]),
+            ("Water", ["water"]),
+            ("Orange Juice", ["orange juice", "orange", "juice"]),
+            ("Lemonade", ["lemonade"])
+        ]
+
+        for drink_name, keywords in drinks:
+            if self.has_keyword(text, keywords) and not self.is_rejected_choice(text, keywords):
+                return drink_name
 
         return None
 
@@ -278,6 +293,104 @@ class ConversationEngine:
     def export_history(self):
         return self.history.export_history()
 
+    # Checks if the user is rejecting an item instead of choosing it.
+    def rejects_item(self, text, item_keywords):
+        negative_phrases = [
+            "don't like",
+            "do not like",
+            "dont like",
+            "don't want",
+            "do not want",
+            "dont want",
+            "not",
+            "without",
+            "except",
+            "no",
+            "nah",
+            "hate",
+            "allergic"
+        ]
+
+        for negative in negative_phrases:
+            for item in item_keywords:
+                if negative in text and item in text:
+                    return True
+
+        return False
+    
+        # Extracts a simple customer name from natural user text.
+    def extract_name(self, text):
+        text = self.clean_text(text)
+
+        name_patterns = [
+            r"my name is ([a-zA-Z]+)",
+            r"i am ([a-zA-Z]+)",
+            r"i'm ([a-zA-Z]+)",
+            r"im ([a-zA-Z]+)",
+            r"this is ([a-zA-Z]+)"
+        ]
+
+        for pattern in name_patterns:
+            match = re.search(pattern, text)
+            if match:
+                return match.group(1).capitalize()
+
+        greeting_words = [
+            "hello",
+            "hi",
+            "hey",
+            "good morning",
+            "good evening",
+            "greetings",
+            "yo",
+            "servus",
+            "salamo 3aleko",
+            "hola",
+            "hallo",
+            "moin"
+        ]
+
+        cleaned_text = text
+
+        for greeting in greeting_words:
+            cleaned_text = cleaned_text.replace(greeting, "")
+
+        cleaned_text = cleaned_text.replace(",", " ")
+        cleaned_text = cleaned_text.replace(".", " ")
+        cleaned_text = cleaned_text.strip()
+
+        words = cleaned_text.split()
+
+        if len(words) == 1 and words[0].isalpha():
+            return words[0].capitalize()
+
+        return None
+
+    # Checks if the user is rejecting an option instead of choosing it.
+    def is_rejected_choice(self, text, keywords):
+        negative_phrases = [
+            "don't like",
+            "do not like",
+            "dont like",
+            "don't want",
+            "do not want",
+            "dont want",
+            "not",
+            "without",
+            "except",
+            "no",
+            "nah",
+            "hate",
+            "allergic"
+        ]
+
+        for negative in negative_phrases:
+            for keyword in keywords:
+                if negative in text and keyword in text:
+                    return True
+
+        return False
+
     # Checks whether any keyword exists inside the text.
     def has_keyword(self, text, keywords):
         for keyword in keywords:
@@ -285,6 +398,7 @@ class ConversationEngine:
                 return True
 
         return False
+    
 
     # Cleans user text before checking it.
     def clean_text(self, text):
