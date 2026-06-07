@@ -10,6 +10,7 @@ def register_handlers(socketio):
     @socketio.on("connect")
     def handle_connect():
         client_engines[request.sid] = ConversationEngine()
+        print(f"Client connected: {request.sid} | active sessions: {len(client_engines)}")
         result = client_engines[request.sid].handle_message("hello")
         emit("bot_message", {
             "sender": result["reply"]["sender"],
@@ -22,6 +23,7 @@ def register_handlers(socketio):
     @socketio.on("disconnect")
     def handle_disconnect():
         client_engines.pop(request.sid, None)
+        print(f"Client disconnected: {request.sid} | active sessions: {len(client_engines)}")
 
     @socketio.on("user_message")
     def handle_user_message(data):

@@ -2,7 +2,7 @@ import os
 
 from flask import Flask, jsonify
 from flask_socketio import SocketIO
-from socket_handlers import register_handlers
+from socket_handlers import register_handlers, client_engines
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "shubak-secret-key"
@@ -14,7 +14,7 @@ register_handlers(socketio)
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok"})
+    return jsonify({"status": "ok", "active_sessions": len(client_engines)})
 
 
 if __name__ == "__main__":
