@@ -41,3 +41,40 @@ The chatbot should only be deployed after the local version works correctly from
 The `url.txt` file must stay as a placeholder until the real deployed Azure URL is working and tested.
 
 After deployment is verified, `url.txt` should be updated with the final public HTTPS URL.
+
+
+
+## Post-deployment Test Checklist
+
+After the chatbot is deployed to Azure, the following checks must be completed before updating `url.txt`.
+
+### Backend checks
+
+* Open the deployed backend `/health` route.
+* Confirm that the backend returns a successful status response.
+* Confirm that the backend does not expose any secrets or debug information.
+* Confirm that the Socket.IO endpoint is reachable by the frontend.
+
+### Frontend checks
+
+* Open the deployed public frontend URL in the browser.
+* Confirm that the page loads over HTTPS.
+* Confirm that the chat interface is visible.
+* Confirm that the layout works on desktop and mobile screen sizes.
+
+### Chatbot flow checks
+
+* Send a normal message and confirm the bot replies once.
+* Complete a restaurant order flow for several turns.
+* Confirm that messages show timestamps.
+* Test the soft fallback with an unclear message.
+* Test reset and confirm the conversation starts again.
+* Test export and confirm the JSON contains sender, text, and timestamp.
+
+### Final submission check
+
+* Update `url.txt` only after the deployed version works.
+* Make sure `contributions.xlsx` is filled correctly.
+* Make sure no generated folders or secrets are committed.
+* Make sure the final version is merged normally into `main`.
+
