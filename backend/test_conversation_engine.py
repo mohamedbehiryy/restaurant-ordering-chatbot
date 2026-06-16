@@ -56,6 +56,10 @@ def test_delivery_order_flow():
     assert result["order"]["burger"] == "BBQ Burger"
 
     result = engine.handle_message("i don't like fries")
+    assert result["state"] == "choose_side"
+    assert result["order"]["side"] is None
+
+    result = engine.handle_message("onion rings")
     assert result["state"] == "choose_drink"
     assert result["order"]["side"] == "Onion Rings"
 
