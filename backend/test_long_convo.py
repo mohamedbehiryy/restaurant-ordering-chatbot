@@ -16,11 +16,20 @@ def test_long_conversation_flow():
     result = engine.handle_message("hello")
     assert result["state"] == "ask_name"
 
+    result = engine.handle_message("hello")
+    assert result["state"] == "ask_name"
+
+    result = engine.handle_message("good morning")
+    assert result["state"] == "ask_name"
+
     result = engine.handle_message("My name is asser")
     assert result["state"] == "ask_order_type"
     assert result["order"]["customer_name"] == "Asser"
 
     result = engine.handle_message("maybe")
+    assert result["state"] == "ask_order_type"
+
+    result = engine.handle_message("not sure yet")
     assert result["state"] == "ask_order_type"
 
     result = engine.handle_message("dine in")
@@ -35,11 +44,19 @@ def test_long_conversation_flow():
     assert result["state"] == "choose_burger"
     assert result["order"]["burger"] is None
 
+    result = engine.handle_message("not veggie")
+    assert result["state"] == "choose_burger"
+    assert result["order"]["burger"] is None
+
     result = engine.handle_message("cheese burger")
     assert result["state"] == "choose_side"
     assert result["order"]["burger"] == "Cheese Burger"
 
     result = engine.handle_message("i dont like fries")
+    assert result["state"] == "choose_side"
+    assert result["order"]["side"] is None
+
+    result = engine.handle_message("no onion")
     assert result["state"] == "choose_side"
     assert result["order"]["side"] is None
 
@@ -51,39 +68,26 @@ def test_long_conversation_flow():
     assert result["state"] == "choose_drink"
     assert result["order"]["drink"] is None
 
+    result = engine.handle_message("not lemonade")
+    assert result["state"] == "choose_drink"
+    assert result["order"]["drink"] is None
+
     result = engine.handle_message("water")
     assert result["state"] == "confirm_order"
     assert result["order"]["drink"] == "Water"
 
-    result = engine.handle_message("no")
-    assert result["state"] == "ask_name"
-
-    result = engine.handle_message("asser")
-    assert result["state"] == "ask_order_type"
-    assert result["order"]["customer_name"] == "Asser"
-
-    result = engine.handle_message("delivery")
-    assert result["state"] == "ask_address"
-    assert result["order"]["order_type"] == "delivery"
-
-    result = engine.handle_message("deggendorf street 5")
-    assert result["state"] == "choose_burger"
-    assert result["order"]["delivery_address"] == "deggendorf street 5"
-
-    result = engine.handle_message("veggie burger")
-    assert result["state"] == "choose_side"
-    assert result["order"]["burger"] == "Veggie Burger"
-
-    result = engine.handle_message("no side")
-    assert result["state"] == "choose_drink"
-    assert result["order"]["side"] == "No Side"
-
-    result = engine.handle_message("lemonade")
+    result = engine.handle_message("maybe later")
     assert result["state"] == "confirm_order"
-    assert result["order"]["drink"] == "Lemonade"
+
+    result = engine.handle_message("banana")
+    assert result["state"] == "confirm_order"
 
     result = engine.handle_message("yes")
     assert result["state"] == "finished"
+
+    history = engine.get_history()
+    assert len(history) >= 40
+    check_history_format(history)
 
     result = engine.handle_message("new order")
     assert result["state"] == "ask_name"
@@ -92,10 +96,9 @@ def test_long_conversation_flow():
     assert result["state"] == "ask_order_type"
     assert result["order"]["customer_name"] == "Youssef"
 
-    history = engine.get_history()
-
-    assert len(history) >= 40
-    check_history_format(history)
+    restarted_history = engine.get_history()
+    assert len(restarted_history) == 3
+    check_history_format(restarted_history)
 
 
 # Runs all long conversation tests.

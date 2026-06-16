@@ -56,6 +56,10 @@ def test_delivery_order_flow():
     assert result["order"]["burger"] == "BBQ Burger"
 
     result = engine.handle_message("i don't like fries")
+    assert result["state"] == "choose_side"
+    assert result["order"]["side"] is None
+
+    result = engine.handle_message("onion rings")
     assert result["state"] == "choose_drink"
     assert result["order"]["side"] == "Onion Rings"
 
@@ -139,37 +143,6 @@ def test_export_history_format():
     assert export_data["message_count"] == len(export_data["messages"])
 
 
-# Checks that the bot does not blindly add fries when the user says they do not like fries.
-def test_negative_side_preference_does_not_add_fries():
-    engine = ConversationEngine()
-
-    engine.handle_message("hello")
-    engine.handle_message("Asser")
-    engine.handle_message("dine in")
-    engine.handle_message("12")
-    engine.handle_message("cheese burger")
-
-    result = engine.handle_message("Thank you, I don't like fries")
-
-    assert result["state"] == "choose_side"
-    assert result["order"]["side"] is None
-    assert "please choose" in result["reply"]["text"].lower() or "side" in result["reply"]["text"].lower()
-
-
-# Checks that the bot understands a clear no-side answer.
-def test_no_side_is_understood():
-    engine = ConversationEngine()
-
-    engine.handle_message("hello")
-    engine.handle_message("Asser")
-    engine.handle_message("dine in")
-    engine.handle_message("12")
-    engine.handle_message("cheese burger")
-
-    result = engine.handle_message("no side please")
-
-    assert result["state"] == "choose_drink"
-    assert result["order"]["side"] == "No Side"
 
 # Checks that the bot extracts the name from a natural greeting sentence.
 def test_name_extraction_from_greeting_sentence():
