@@ -29,12 +29,20 @@ def register_handlers(socketio):
     def handle_user_message(data):
         engine = client_engines.get(request.sid)
         if engine is None:
+            emit("bot_message", {
+                "sender": "bot",
+                "text": "Session lost. Please refresh the page.",
+                "timestamp": "",
+                "state": "start",
+                "order": {}
+            })
             return
         if not isinstance(data, dict):
             return
         user_text = data.get("text", "")
         if not isinstance(user_text, str):
             user_text = ""
+        print(f"user_message from {request.sid}: {repr(user_text)}")
         result = engine.handle_message(user_text)
         emit("bot_message", {
             "sender": result["reply"]["sender"],
@@ -48,6 +56,13 @@ def register_handlers(socketio):
     def handle_reset():
         engine = client_engines.get(request.sid)
         if engine is None:
+            emit("bot_message", {
+                "sender": "bot",
+                "text": "Session lost. Please refresh the page.",
+                "timestamp": "",
+                "state": "start",
+                "order": {}
+            })
             return
         engine.reset_conversation()
         print(f"Session reset: {request.sid}")
