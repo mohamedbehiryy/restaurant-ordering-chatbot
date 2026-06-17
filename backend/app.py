@@ -19,4 +19,6 @@ def health():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    socketio.run(app, debug=True, port=port)
+    debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    print(f"Starting Shubak backend on port {port}, debug={debug}")
+    socketio.run(app, host="0.0.0.0", port=port, debug=debug)
