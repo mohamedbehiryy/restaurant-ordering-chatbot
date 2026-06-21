@@ -69,7 +69,7 @@ function App() {
   return (
     <div className="container py-4">
       <h1 className="text-center mb-4">
-        Your Restaurant Assistant
+        Shubak: Virtual Assistant
       </h1>
 
       <div className="d-flex justify-content-center gap-2 mb-3">
