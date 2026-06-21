@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import ChatWindow from "./components/ChatWindow";
 import ChatInput from "./components/ChatInput";
+import ResetButton from "./components/ResetButton";
+import ExportButton from "./components/ExportButton";
 import {
   getBotMessage,
   resetChat,
@@ -71,19 +73,8 @@ function App() {
       </h1>
 
       <div className="d-flex justify-content-center gap-2 mb-3">
-        <button
-          onClick={handleReset}
-          className="btn btn-outline-danger"
-        >
-          Reset
-        </button>
-
-        <button
-          onClick={handleExport}
-          className="btn btn-outline-primary"
-        >
-          Export
-        </button>
+        <ResetButton onReset={handleReset} />
+        <ExportButton onExport={handleExport} />
       </div>
 
       {statusMessage && (
