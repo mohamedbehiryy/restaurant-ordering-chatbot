@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { sendMessage } from "../services/socket";
+import formatTimestamp from "../utils/formatTimestamp";
 
 function ChatInput({ onUserMessage }) {
   const [messageText, setMessageText] = useState("");
@@ -12,10 +13,7 @@ function ChatInput({ onUserMessage }) {
     const message = {
       sender: "user",
       text: messageText,
-      timestamp: new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit"
-})
+      timestamp: formatTimestamp()
     };
 
     sendMessage(message);

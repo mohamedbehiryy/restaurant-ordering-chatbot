@@ -1,3 +1,5 @@
+import formatTimestamp from "../utils/formatTimestamp";
+
 function MessageBubble(props) {
   const isUser = props.sender === "user";
 
@@ -11,7 +13,7 @@ function MessageBubble(props) {
     >
       <div className="message-bubble">
         <p>{props.text}</p>
-        <small>{props.timestamp}</small>
+        <small>{formatTimestamp(props.timestamp)}</small>
       </div>
     </div>
   );
