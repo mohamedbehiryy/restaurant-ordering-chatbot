@@ -1,6 +1,16 @@
+import { useEffect, useRef } from "react";
 import MessageBubble from "./MessageBubble";
 
 function ChatWindow({ messages }) {
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "end"
+    });
+  }, [messages]);
+
   return (
     <div className="chat-window">
       {messages.map((message, index) => (
@@ -11,6 +21,8 @@ function ChatWindow({ messages }) {
           timestamp={message.timestamp}
         />
       ))}
+
+      <div ref={messagesEndRef} />
     </div>
   );
 }
