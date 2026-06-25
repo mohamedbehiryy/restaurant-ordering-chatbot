@@ -78,3 +78,18 @@ After the chatbot is deployed to Azure, the following checks must be completed b
 * Make sure no generated folders or secrets are committed.
 * Make sure the final version is merged normally into `main`.
 
+## Final Local Verification
+
+Behiry tested the latest project version locally before deployment preparation.
+
+* Backend started successfully.
+* The local `/health` endpoint worked.
+* Frontend started successfully with Vite.
+* The browser chatbot worked locally.
+* User messages and bot replies appeared correctly.
+* Reset cleared the current conversation and restarted the chat.
+* Export downloaded a JSON file with sender, text, and timestamp.
+* Message timestamps were visible in the chat.
+* No duplicate bot replies were noticed during the local test.
+
+Result: local acceptance is ready for deployment preparation.
