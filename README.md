@@ -12,7 +12,9 @@ The project uses React for the frontend and Flask with Socket.IO for the backend
 - Behiry: README, setup manual, architecture documentation, team responsibilities, and deployment notes.
 
 ## Current Status
-The backend and frontend are connected for the final local version. The React interface communicates with the Flask-SocketIO backend, the chatbot flow is tested, and setup/deployment notes are documented.
+
+The backend and frontend are connected and working locally. The React frontend communicates with the Flask-SocketIO backend, and the chatbot supports the restaurant order flow, timestamps, reset, and JSON export. Week 4 focuses on final testing, documentation review, Azure deployment, and submission readiness.
+
 
 ## Main Features
 - Send user messages from the browser.

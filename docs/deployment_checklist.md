@@ -1,14 +1,15 @@
+# Deployment Checklist
+
 ## Pre-deployment Checks
 
 Before deploying to Azure:
 
-- Confirm no `.env` files are committed.
-- Confirm no access tokens or Azure credentials are committed.
-- Confirm `node_modules/` and virtual environments are ignored.
-- Confirm the backend starts locally.
-- Confirm the frontend starts locally.
-- Confirm the final URL is added to `url.txt` only after deployment works.
-
+* Confirm no `.env` files are committed.
+* Confirm no access tokens or Azure credentials are committed.
+* Confirm `node_modules/` and virtual environments are ignored.
+* Confirm the backend starts locally.
+* Confirm the frontend starts locally.
+* Confirm the final URL is added to `url.txt` only after deployment works.
 
 ## Azure Deployment Plan
 
@@ -41,8 +42,6 @@ The chatbot should only be deployed after the local version works correctly from
 The `url.txt` file must stay as a placeholder until the real deployed Azure URL is working and tested.
 
 After deployment is verified, `url.txt` should be updated with the final public HTTPS URL.
-
-
 
 ## Post-deployment Test Checklist
 
@@ -78,3 +77,78 @@ After the chatbot is deployed to Azure, the following checks must be completed b
 * Make sure no generated folders or secrets are committed.
 * Make sure the final version is merged normally into `main`.
 
+## Final Local Verification
+
+Behiry tested the latest project version locally before deployment preparation.
+
+* Backend started successfully.
+* The local `/health` endpoint worked.
+* Frontend started successfully with Vite.
+* The browser chatbot worked locally.
+* User messages and bot replies appeared correctly.
+* Reset cleared the current conversation and restarted the chat.
+* Export downloaded a JSON file with sender, text, and timestamp.
+* Message timestamps were visible in the chat.
+* No duplicate bot replies were noticed during the local test.
+
+Result: local acceptance is ready for deployment preparation.
+
+### Final Command Verification
+
+The following final local commands were run from the latest `main` branch before deployment preparation.
+
+Backend checks:
+
+```powershell
+cd backend
+python test_conversation_engine.py
+python test_long_convo.py
+python test_engine_local.py
+cd ..
+```
+
+Result:
+
+* ConversationEngine assertion tests passed successfully.
+* Long conversation test passed successfully.
+* Local engine demo completed dine-in, delivery, fallback, and restart flows.
+
+Frontend checks:
+
+```powershell
+cd frontend
+npm run lint
+npm run build
+cd ..
+```
+
+Result:
+
+* ESLint completed successfully.
+* Vite production build completed successfully.
+* Production build finished successfully.
+* Local frontend development server started successfully with Vite on `http://localhost:5173/`.
+
+Repository hygiene checks:
+
+```powershell
+git status --ignored
+git ls-files | Select-String -Pattern "node_modules|\.venv|venv|\.env|__pycache__|\.pyc|dist|build"
+Get-Content url.txt
+```
+
+Result:
+
+* Generated local folders such as `node_modules/`, `.venv/`, and `__pycache__/` were ignored.
+* No generated cache files were tracked.
+* `frontend/.env.example` was present intentionally as a safe example file.
+* `url.txt` was still marked as pending before deployment.
+
+Final result:
+
+* Backend tests passed.
+* Frontend lint and build passed.
+* Local browser chatbot test passed.
+* Reset, export, timestamps, and one-reply behavior were verified.
+* Repository hygiene was checked before deployment preparation.
+* The project is ready for Azure deployment from `main`.
