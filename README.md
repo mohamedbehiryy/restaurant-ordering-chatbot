@@ -12,7 +12,7 @@ The project uses React for the frontend and Flask with Socket.IO for the backend
 - Behiry: README, setup manual, architecture documentation, team responsibilities, and deployment notes.
 
 ## Current Status
-The backend and frontend structure already exist. Week 2 focuses on connecting the real React chat interface with the Flask-SocketIO backend, testing the local browser flow, and preparing clear documentation.
+The backend and frontend are connected for the final local version. The React interface communicates with the Flask-SocketIO backend, the chatbot flow is tested, and setup/deployment notes are documented.
 
 ## Main Features
 - Send user messages from the browser.

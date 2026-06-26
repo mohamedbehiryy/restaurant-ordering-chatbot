@@ -26,6 +26,7 @@ ConversationEngine
         | Stores and exports messages
         v
 HistoryManager
+```
 
 ## Socket.IO Event Contract
 
