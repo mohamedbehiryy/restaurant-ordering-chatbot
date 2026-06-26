@@ -143,6 +143,24 @@ def test_export_history_format():
     assert export_data["message_count"] == len(export_data["messages"])
 
 
+# Checks that reset still clears history and order data.
+def test_reset_conversation_clears_order_and_history():
+    engine = ConversationEngine()
+
+    engine.handle_message("hello")
+    engine.handle_message("Asser")
+    engine.handle_message("delivery")
+    engine.handle_message("Deggendorf Main Street 5")
+
+    engine.reset_conversation()
+
+    assert engine.state == "start"
+    assert engine.order["customer_name"] is None
+    assert engine.order["order_type"] is None
+    assert engine.order["delivery_address"] is None
+    assert engine.get_history() == []
+
+
 
 # Checks that the bot extracts the name from a natural greeting sentence.
 def test_name_extraction_from_greeting_sentence():
@@ -154,6 +172,47 @@ def test_name_extraction_from_greeting_sentence():
 
     assert result["state"] == "ask_order_type"
     assert result["order"]["customer_name"] == "Asser"
+
+
+# Checks that normal names are not damaged by greeting cleanup.
+def test_name_extraction_preserves_normal_names():
+    test_cases = [
+        ("behiry", "Behiry"),
+        ("youssef", "Youssef"),
+        ("my name is behiry", "Behiry"),
+        ("hello, I'm youssef", "Youssef")
+    ]
+
+    for user_text, expected_name in test_cases:
+        engine = ConversationEngine()
+        engine.handle_message("hello")
+
+        result = engine.handle_message(user_text)
+
+        assert result["state"] == "ask_order_type"
+        assert result["order"]["customer_name"] == expected_name
+
+
+# Checks natural dine-in phrase variants.
+def test_dine_in_order_type_variants():
+    phrases = [
+        "dining in",
+        "dine in",
+        "eat here",
+        "here",
+        "inside",
+        "at the restaurant"
+    ]
+
+    for phrase in phrases:
+        engine = ConversationEngine()
+        engine.handle_message("hello")
+        engine.handle_message("Asser")
+
+        result = engine.handle_message(phrase)
+
+        assert result["state"] == "ask_table_number"
+        assert result["order"]["order_type"] == "dine-in"
 
 
 # Checks that the bot does not add fries if the user rejects fries.
@@ -229,11 +288,12 @@ def run_all_tests():
     test_new_order_after_finished()
     test_history_message_format()
     test_export_history_format()
+    test_reset_conversation_clears_order_and_history()
     test_negative_side_preference_does_not_add_fries()
     test_no_side_is_understood()
     test_name_extraction_from_greeting_sentence()
-    test_negative_side_preference_does_not_add_fries()
-    test_no_side_is_understood()
+    test_name_extraction_preserves_normal_names()
+    test_dine_in_order_type_variants()
     test_negative_drink_preference_does_not_add_coke()
     test_one_user_message_creates_one_bot_reply()
     

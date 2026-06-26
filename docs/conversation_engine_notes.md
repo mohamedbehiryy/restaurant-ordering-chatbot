@@ -15,11 +15,10 @@ Current strengths:
 - name phrase extraction
 - 20+ turn scenario test
 
-Current limitation:
-Some keyword lists and response logic still live inside `conversation_engine.py`.
+Current configuration:
+Menu items, menu keywords, intent keywords, negative phrases, name patterns, and fixed bot responses live in `backend/data/intents.json`.
 
-Next improvement:
-Move more menu items, keywords, and responses into `backend/data/intents.json` so the chatbot is easier to extend without changing source code.
+The Python engine still owns the conversation states so the order flow remains stable and easy to test.
 
 
 ## Week 4 Final Decision
@@ -38,7 +37,7 @@ Current behavior:
 - includes assertion-based tests and a long conversation test
 
 Config note:
-`backend/data/intents.json` contains restaurant/menu/intent data and supports the project direction, but the final ConversationEngine still keeps some state and keyword logic in Python for stability.
+`backend/data/intents.json` is now the source for menu choices, keyword spotting, and fixed response text. The final ConversationEngine keeps only the state flow and memory handling in Python.
 
 Final-week decision:
-No risky rewrite will be done in Week 4. The remaining work is focused on test correctness, documentation accuracy, deployment readiness, and final submission quality.
+No risky architecture rewrite will be done in Week 4. The remaining work is focused on test correctness, documentation accuracy, deployment readiness, and final submission quality.

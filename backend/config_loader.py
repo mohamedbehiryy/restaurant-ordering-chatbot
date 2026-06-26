@@ -11,7 +11,3 @@ def load_json(filename):
 
 def load_intents():
     return load_json("intents.json")
-
-
-def load_topic_config():
-    return load_json("topic_config.json")

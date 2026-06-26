@@ -42,6 +42,8 @@ Open the local frontend URL shown in the terminal, for example:
 http://localhost:5173/
 ```
 
+For local development, the frontend connects to `http://localhost:5000` by default. For deployment, set `VITE_BACKEND_URL` to the public backend URL before building or serving the frontend.
+
 ## 3. Local test
 
 After backend and frontend are running:

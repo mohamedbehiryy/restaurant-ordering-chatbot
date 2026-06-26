@@ -13,10 +13,6 @@ function getBotMessage(callback) {
   return () => socket.off("bot_message", callback);
 }
 
-function removeBotMessageListener() {
-  socket.off("bot_message");
-}
-
 function resetChat() {
   socket.emit("reset");
 }
@@ -30,22 +26,11 @@ function getExportData(callback) {
   return () => socket.off("export_data", callback);
 }
 
-function removeExportListener() {
-  socket.off("export_data");
-}
-
-function disconnectSocket() {
-  socket.disconnect();
-}
-
 export {
   socket,
   sendMessage,
   getBotMessage,
-  removeBotMessageListener,
   resetChat,
   exportChat,
-  getExportData,
-  removeExportListener,
-  disconnectSocket
+  getExportData
 };
