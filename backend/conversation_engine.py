@@ -1,8 +1,14 @@
 import re
+import uuid
 
 from config_loader import load_intents
 from history_manager import HistoryManager
 from intent_detector import detect_intent
+
+try:
+    from openai_intent_detector import detect_intent_with_openai
+except ImportError:
+    detect_intent_with_openai = None
 
 
 # Controls the restaurant chatbot conversation flow.
@@ -11,6 +17,7 @@ class ConversationEngine:
     def __init__(self):
         self.config = load_intents()
         self.history = HistoryManager()
+        self.session_id = str(uuid.uuid4())
         self.reset_conversation()
 
     # Resets the whole conversation back to the beginning.
@@ -74,6 +81,22 @@ class ConversationEngine:
 
         return self.reply(bot_text)
 
+    # Uses OpenAI intent detection only as a safe fallback.
+    def detect_api_intent(self, user_text):
+        if detect_intent_with_openai is None:
+            return {"intent": "unknown", "confidence": 0.0, "normalized_value": None}
+
+        result = detect_intent_with_openai(
+            user_text=user_text,
+            current_state=self.state,
+            session_id=self.session_id,
+        )
+
+        if result.get("confidence", 0.0) < 0.7:
+            return {"intent": "unknown", "confidence": 0.0, "normalized_value": None}
+
+        return result
+
     # Starts the conversation and asks for the user's name.
     def start_conversation(self):
         self.state = "ask_name"
@@ -100,6 +123,10 @@ class ConversationEngine:
             config=self.config,
             allowed_tags=["dine_in", "delivery"]
         )
+
+        if intent not in ["dine_in", "delivery"]:
+            api_intent = self.detect_api_intent(user_text)
+            intent = api_intent.get("intent")
 
         if intent == "dine_in":
             self.order["order_type"] = "dine-in"
