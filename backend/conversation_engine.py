@@ -6,9 +6,9 @@ from history_manager import HistoryManager
 from intent_detector import detect_intent
 
 try:
-    from openai_intent_detector import detect_intent_with_openai
+    from openai_intent_detector import detect_with_openai
 except ImportError:
-    detect_intent_with_openai = None
+    detect_with_openai = None
 
 
 # Controls the restaurant chatbot conversation flow.
@@ -81,21 +81,25 @@ class ConversationEngine:
 
         return self.reply(bot_text)
 
-    # Uses OpenAI intent detection only as a safe fallback.
-    def detect_api_intent(self, user_text):
-        if detect_intent_with_openai is None:
-            return {"intent": "unknown", "confidence": 0.0, "normalized_value": None}
+    # Generic GPT fallback: returns a validated normalized_value, or None if unusable.
+    def gpt_extract(self, user_text, allowed_values=None):
+        if detect_with_openai is None:
+            return None
 
-        result = detect_intent_with_openai(
+        result = detect_with_openai(
             user_text=user_text,
             current_state=self.state,
+            allowed_values=allowed_values,
             session_id=self.session_id,
         )
 
-        if result.get("confidence", 0.0) < 0.7:
-            return {"intent": "unknown", "confidence": 0.0, "normalized_value": None}
+        if result.get("intent") != "extracted":
+            return None
 
-        return result
+        if result.get("confidence", 0.0) < 0.70:
+            return None
+
+        return result.get("normalized_value")
 
     # Starts the conversation and asks for the user's name.
     def start_conversation(self):
@@ -106,6 +110,11 @@ class ConversationEngine:
     # Saves the user's name and asks for dine-in or delivery.
     def save_name(self, user_text):
         name = self.extract_name(user_text)
+
+        if name is None:
+            gpt_name = self.gpt_extract(user_text)
+            if isinstance(gpt_name, str) and gpt_name.strip().isalpha():
+                name = gpt_name.strip().capitalize()
 
         if name is None:
             return self.soft_fallback(self.get_response("missing_name"))
@@ -125,8 +134,12 @@ class ConversationEngine:
         )
 
         if intent not in ["dine_in", "delivery"]:
-            api_intent = self.detect_api_intent(user_text)
-            intent = api_intent.get("intent")
+            gpt_value = self.gpt_extract(user_text, allowed_values=["dine-in", "delivery"])
+
+            if gpt_value == "dine-in":
+                intent = "dine_in"
+            elif gpt_value == "delivery":
+                intent = "delivery"
 
         if intent == "dine_in":
             self.order["order_type"] = "dine-in"
@@ -144,7 +157,17 @@ class ConversationEngine:
 
     # Saves the table number for dine-in orders.
     def save_table_number(self, user_text):
-        self.order["table_number"] = user_text
+        table_number = self.extract_table_number(user_text)
+
+        if table_number is None:
+            gpt_value = self.gpt_extract(user_text)
+            if gpt_value is not None:
+                table_number = str(gpt_value).strip()
+
+        if table_number is None:
+            table_number = user_text
+
+        self.order["table_number"] = table_number
         self.state = "choose_burger"
         self.fallback_count = 0
 
@@ -163,6 +186,9 @@ class ConversationEngine:
         burger = self.detect_menu_item(user_text, "burgers")
 
         if burger is None:
+            burger = self.gpt_extract(user_text, allowed_values=self.menu_names("burgers"))
+
+        if burger is None:
             return self.soft_fallback(self.get_response("burger_fallback"))
 
         self.order["burger"] = burger
@@ -176,6 +202,9 @@ class ConversationEngine:
         side = self.detect_menu_item(user_text, "sides")
 
         if side is None:
+            side = self.gpt_extract(user_text, allowed_values=self.menu_names("sides"))
+
+        if side is None:
             return self.soft_fallback(self.get_response("side_fallback"))
 
         self.order["side"] = side
@@ -187,6 +216,9 @@ class ConversationEngine:
     # Saves the selected drink and asks for confirmation.
     def save_drink(self, user_text):
         drink = self.detect_menu_item(user_text, "drinks")
+
+        if drink is None:
+            drink = self.gpt_extract(user_text, allowed_values=self.menu_names("drinks"))
 
         if drink is None:
             return self.soft_fallback(self.get_response("drink_fallback"))
@@ -204,6 +236,9 @@ class ConversationEngine:
             config=self.config,
             allowed_tags=["confirm_yes", "confirm_no"]
         )
+
+        if intent not in ["confirm_yes", "confirm_no"]:
+            intent = self.gpt_extract(user_text, allowed_values=["confirm_yes", "confirm_no"])
 
         if intent == "confirm_yes":
             self.state = "finished"
@@ -272,6 +307,10 @@ class ConversationEngine:
 
         return None
 
+    # Returns the exact allowed menu item names for one category.
+    def menu_names(self, category):
+        return [item.get("name") for item in self.config.get("menu", {}).get(category, [])]
+
     # Creates a readable summary of the current order.
     def order_summary(self):
         lines = [
@@ -327,6 +366,15 @@ class ConversationEngine:
 
         if len(words) == 1 and words[0].isalpha():
             return words[0].capitalize()
+
+        return None
+
+    # Extracts a table number made only of digits from the user's text.
+    def extract_table_number(self, text):
+        match = re.search(r"\d+", text)
+
+        if match:
+            return match.group(0)
 
         return None
 
