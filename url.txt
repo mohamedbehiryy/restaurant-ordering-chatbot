@@ -1,1 +1,1 @@
-PENDING - Azure deployment URL will be added here only after the final deployment from main is working and tested.
+https://group-ai-chatbot-frontend-behiry263-atfqd3g3bcguhyf3.swedencentral-01.azurewebsites.net
