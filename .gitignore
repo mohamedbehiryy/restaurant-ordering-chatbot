@@ -11,7 +11,8 @@ build/
 
 .env
 .env.local
-
+backend/.env
+frontend/.env.production
 
 *.log
 

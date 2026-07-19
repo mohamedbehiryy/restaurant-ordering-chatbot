@@ -1,4 +1,26 @@
+import conversation_engine as conversation_engine_module
 from conversation_engine import ConversationEngine
+
+
+# Stubs the GPT fallback so tests are deterministic and make no network calls.
+class GptStub:
+    def __init__(self, mapping):
+        self.mapping = mapping
+
+    def __call__(self, user_text, current_state, allowed_values=None, session_id="default"):
+        key = (current_state, user_text)
+        if key in self.mapping:
+            return {"intent": "extracted", "confidence": 0.95, "normalized_value": self.mapping[key], "reason": "stub"}
+        return {"intent": "unknown", "confidence": 0.0, "normalized_value": None, "reason": "stub miss"}
+
+
+def with_gpt_stub(mapping, fn):
+    original = conversation_engine_module.detect_with_openai
+    conversation_engine_module.detect_with_openai = GptStub(mapping)
+    try:
+        fn()
+    finally:
+        conversation_engine_module.detect_with_openai = original
 
 
 # Runs a full dine-in order and checks every important state.
@@ -279,6 +301,128 @@ def test_one_user_message_creates_one_bot_reply():
     
     
     
+# Checks GPT fallback extracts a name from a non-pattern sentence.
+def test_gpt_fallback_name_extraction():
+    def run():
+        engine = ConversationEngine()
+        engine.handle_message("hello")
+
+        result = engine.handle_message("ana esmy asser")
+
+        assert result["state"] == "ask_order_type"
+        assert result["order"]["customer_name"] == "Asser"
+
+    with_gpt_stub({("ask_name", "ana esmy asser"): "Asser"}, run)
+
+
+# Checks GPT fallback extracts a name from another non-pattern sentence.
+def test_gpt_fallback_name_extraction_variant():
+    def run():
+        engine = ConversationEngine()
+        engine.handle_message("hello")
+
+        result = engine.handle_message("my names is asser")
+
+        assert result["order"]["customer_name"] == "Asser"
+
+    with_gpt_stub({("ask_name", "my names is asser"): "Asser"}, run)
+
+
+# Checks GPT fallback maps a natural-language refusal to No Side.
+def test_gpt_fallback_side_no_side_variants():
+    def run():
+        for phrase in ["i dont want sides", "no fries"]:
+            engine = ConversationEngine()
+            engine.handle_message("hello")
+            engine.handle_message("Asser")
+            engine.handle_message("dine in")
+            engine.handle_message("12")
+            engine.handle_message("cheese burger")
+
+            result = engine.handle_message(phrase)
+
+            assert result["state"] == "choose_drink"
+            assert result["order"]["side"] == "No Side"
+
+    with_gpt_stub(
+        {
+            ("choose_side", "i dont want sides"): "No Side",
+            ("choose_side", "no fries"): "No Side",
+        },
+        run,
+    )
+
+
+# Checks that "spice burger" is understood as a variant of Spicy Burger.
+def test_spice_burger_alias_is_understood():
+    engine = ConversationEngine()
+
+    engine.handle_message("hello")
+    engine.handle_message("Asser")
+    engine.handle_message("delivery")
+    engine.handle_message("Deggendorf Main Street 5")
+
+    result = engine.handle_message("i would prefer the spice burger")
+
+    assert result["state"] == "choose_side"
+    assert result["order"]["burger"] == "Spicy Burger"
+
+
+# Checks GPT fallback resolves an indirect burger reference.
+def test_gpt_fallback_burger_reference():
+    def run():
+        engine = ConversationEngine()
+        engine.handle_message("hello")
+        engine.handle_message("Asser")
+        engine.handle_message("dine in")
+        engine.handle_message("12")
+
+        result = engine.handle_message("the cheese one")
+
+        assert result["state"] == "choose_side"
+        assert result["order"]["burger"] == "Cheese Burger"
+
+    with_gpt_stub({("choose_burger", "the cheese one"): "Cheese Burger"}, run)
+
+
+# Checks GPT fallback maps a refusal to No Drink.
+def test_gpt_fallback_drink_no_drink():
+    def run():
+        engine = ConversationEngine()
+        engine.handle_message("hello")
+        engine.handle_message("Asser")
+        engine.handle_message("dine in")
+        engine.handle_message("12")
+        engine.handle_message("cheese burger")
+        engine.handle_message("fries")
+
+        result = engine.handle_message("nothing to drink")
+
+        assert result["state"] == "confirm_order"
+        assert result["order"]["drink"] == "No Drink"
+
+    with_gpt_stub({("choose_drink", "nothing to drink"): "No Drink"}, run)
+
+
+# Checks GPT fallback confirms an order from an indirect phrase.
+def test_gpt_fallback_confirm_order():
+    def run():
+        engine = ConversationEngine()
+        engine.handle_message("hello")
+        engine.handle_message("Asser")
+        engine.handle_message("dine in")
+        engine.handle_message("12")
+        engine.handle_message("cheese burger")
+        engine.handle_message("fries")
+        engine.handle_message("coke")
+
+        result = engine.handle_message("place it")
+
+        assert result["state"] == "finished"
+
+    with_gpt_stub({("confirm_order", "place it"): "confirm_yes"}, run)
+
+
 # Runs all tests without pytest.
 def run_all_tests():
     test_dine_in_order_flow()
@@ -296,7 +440,13 @@ def run_all_tests():
     test_dine_in_order_type_variants()
     test_negative_drink_preference_does_not_add_coke()
     test_one_user_message_creates_one_bot_reply()
-    
+    test_spice_burger_alias_is_understood()
+    test_gpt_fallback_name_extraction()
+    test_gpt_fallback_name_extraction_variant()
+    test_gpt_fallback_side_no_side_variants()
+    test_gpt_fallback_burger_reference()
+    test_gpt_fallback_drink_no_drink()
+    test_gpt_fallback_confirm_order()
 
     print("All ConversationEngine assertion tests passed successfully.")
 

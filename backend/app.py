@@ -7,7 +7,15 @@ from socket_handlers import register_handlers, client_engines
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "shubak-secret-key"
 
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
+ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:5173",
+    "https://group-ai-chatbot-frontend-behiry263-atfqd3g3bcguhyf3.swedencentral-01.azurewebsites.net",
+]
+
+socketio = SocketIO(app, cors_allowed_origins=ALLOWED_ORIGINS, async_mode="threading")
 
 register_handlers(socketio)
 

@@ -23,7 +23,7 @@
       {
         "name": "Spicy Burger",
         "price": 10.99,
-        "keywords": ["spicy"]
+        "keywords": ["spicy", "spice"]
       },
       {
         "name": "Veggie Burger",
